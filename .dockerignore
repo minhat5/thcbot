@@ -1,0 +1,15 @@
+.git
+.gitignore
+.idea
+.vscode
+*.iml
+target
+docs
+data
+logs
+config/blocklist
+.env
+*.db
+Dockerfile
+docker-compose.yml
+.dockerignore

@@ -1,0 +1,7 @@
+# Format: expectedMinSeverity|message
+SCAM|free nitro https://discorcl-gift.com/xyz @everyone
+LIKELY_SCAM|[discord.com/gifts](https://dlscord.gg/a)
+CLEAN|xem video nay https://youtube.com/watch?v=dQw4w9WgXcQ
+CLEAN|discord.gg/some-other-server
+SUSPICIOUS|18+ leaks discord.gg/some-other-server
+LIKELY_SCAM|I accidentally reported you on steam, claim your steam gift at https://steamcommunlty.com/gift

@@ -1,0 +1,21 @@
+services:
+  thcbot:
+    build: .
+    image: thcbot:latest
+    container_name: thcbot
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Máy 1 OCPU / 2GB: giữ nguyên. Máy 4GB: tăng -Xms lên ~900m để RAM > 20%.
+      - JAVA_OPTS=-Xms512m -Xmx768m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError
+      - DATABASE_PATH=/app/data/thcbot.db
+    volumes:
+      - ./data:/app/data        # SQLite DB (backup = copy file này)
+      - ./config:/app/config    # application.yml, blocklist cache
+      - ./logs:/app/logs
+    stop_grace_period: 20s      # đủ thời gian cho graceful shutdown
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"         # tránh log docker làm đầy ổ đĩa
+        max-file: "3"
