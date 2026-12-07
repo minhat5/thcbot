@@ -1,14 +1,45 @@
 services:
+  yt-cipher:
+    image: ghcr.io/kikkia/yt-cipher:latest
+    container_name: yt-cipher
+    restart: unless-stopped
+    environment:
+      - PORT=8001
+      - API_TOKEN=${YT_CIPHER_TOKEN:-thcbot-local-cipher}
+      - OVERRIDE_SCRIPT_VARIANT=IAS
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  pot-provider:
+    image: brainicism/bgutil-ytdlp-pot-provider:latest
+    container_name: pot-provider
+    restart: unless-stopped
+    init: true
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
   thcbot:
     build: .
     image: thcbot:latest
     container_name: thcbot
     restart: unless-stopped
+    depends_on:
+      - yt-cipher
+      - pot-provider
     env_file: .env
     environment:
-      # Máy 1 OCPU / 2GB: giữ nguyên. Máy 4GB: tăng -Xms lên ~900m để RAM > 20%.
-      - JAVA_OPTS=-Xms512m -Xmx768m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError
+      # Tối ưu cho Oracle Cloud Always Free (1 OCPU / 4 GB RAM): giữ RAM thực > 20% (~820MB) để tránh bị thu hồi
+      - JAVA_OPTS=-Xms1024m -Xmx1536m -XX:+AlwaysPreTouch -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError
       - DATABASE_PATH=/app/data/thcbot.db
+      - YOUTUBE_REMOTE_CIPHER_URL=http://yt-cipher:8001
+      - YOUTUBE_REMOTE_CIPHER_PASSWORD=${YT_CIPHER_TOKEN:-thcbot-local-cipher}
+      - YOUTUBE_PO_TOKEN_PROVIDER_URL=http://pot-provider:4416/get_pot
     volumes:
       - ./data:/app/data        # SQLite DB (backup = copy file này)
       - ./config:/app/config    # application.yml, blocklist cache

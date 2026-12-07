@@ -15,6 +15,9 @@ public record BotConfig(
         Optional<String> youtubeOAuthRefreshToken,
         Optional<String> youtubePoToken,
         Optional<String> youtubeVisitorData,
+        Optional<String> youtubePoTokenProviderUrl,
+        Optional<String> youtubeRemoteCipherUrl,
+        Optional<String> youtubeRemoteCipherPassword,
         MusicConfig music,
         AntiScamConfig antiscam
 ) {

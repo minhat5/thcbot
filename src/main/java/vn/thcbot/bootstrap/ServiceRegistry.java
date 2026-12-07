@@ -35,6 +35,7 @@ import vn.thcbot.common.Messages;
 import vn.thcbot.config.BotConfig;
 import vn.thcbot.music.MusicService;
 import vn.thcbot.music.source.AudioSourceFactory;
+import vn.thcbot.music.source.PoTokenRefresher;
 import vn.thcbot.music.source.SearchCache;
 import vn.thcbot.music.source.SourceHealthMonitor;
 import vn.thcbot.music.source.TrackLoader;
@@ -60,6 +61,7 @@ public final class ServiceRegistry implements AutoCloseable {
     private final ModerationLogRepository logRepo;
     private final SearchCache searchCache;
     private final SourceHealthMonitor healthMonitor;
+    private final PoTokenRefresher poTokenRefresher;
     private final MusicService musicService;
     private final DomainBlocklist blocklist;
     private final ModLogPublisher modLogPublisher;
@@ -91,6 +93,10 @@ public final class ServiceRegistry implements AutoCloseable {
         AudioPlayerManager playerManager = sourceFactory.create(config);
         this.searchCache = new SearchCache(config.music());
         this.healthMonitor = new SourceHealthMonitor(config.music().youtube().circuitBreaker(), ownerAlert);
+        this.poTokenRefresher = new PoTokenRefresher(
+                config.youtubePoTokenProviderUrl(),
+                config.music().youtube().poTokenRefreshInterval()
+        );
         TrackLoader trackLoader = new TrackLoader(
                 playerManager, searchCache, healthMonitor, config.music(), messages);
         this.musicService = new MusicService(
@@ -128,7 +134,7 @@ public final class ServiceRegistry implements AutoCloseable {
                 new MusicConfigCommand(config.music(), settingsRepo),
                 new PingCommand(),
                 new HelpCommand(),
-                new AdminCommand(config, musicService, blocklist, logRepo)
+                new AdminCommand(config, musicService, poTokenRefresher, blocklist, logRepo)
         );
         this.commandRegistry = new CommandRegistry(commands, messages);
     }
@@ -164,6 +170,7 @@ public final class ServiceRegistry implements AutoCloseable {
 
     @Override
     public void close() {
+        safeClose("poTokenRefresher", poTokenRefresher);
         safeClose("musicService", musicService);
         safeClose("antiScamService", antiScamService);
         safeClose("blocklist", blocklist);

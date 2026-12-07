@@ -14,6 +14,7 @@ import vn.thcbot.common.UserFacingException;
 import vn.thcbot.config.BotConfig;
 import vn.thcbot.music.MusicService;
 import vn.thcbot.music.source.AudioSourceFactory;
+import vn.thcbot.music.source.PoTokenRefresher;
 import vn.thcbot.music.source.SourceHealthMonitor;
 import vn.thcbot.persistence.ModerationLogRepository;
 
@@ -23,17 +24,20 @@ import vn.thcbot.persistence.ModerationLogRepository;
 public final class AdminCommand implements SlashCommand {
     private final BotConfig botConfig;
     private final MusicService musicService;
+    private final PoTokenRefresher poTokenRefresher;
     private final DomainBlocklist blocklist;
     private final ModerationLogRepository logRepo;
 
     public AdminCommand(
             BotConfig botConfig,
             MusicService musicService,
+            PoTokenRefresher poTokenRefresher,
             DomainBlocklist blocklist,
             ModerationLogRepository logRepo
     ) {
         this.botConfig = botConfig;
         this.musicService = musicService;
+        this.poTokenRefresher = poTokenRefresher;
         this.blocklist = blocklist;
         this.logRepo = logRepo;
     }
@@ -83,6 +87,22 @@ public final class AdminCommand implements SlashCommand {
         long usedMb = (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024);
         long maxMb = rt.maxMemory() / (1024 * 1024);
 
+        PoTokenRefresher.Status poStatus = poTokenRefresher.status();
+        String oauthInfo = (botConfig.music().youtube().oauthEnabled() || botConfig.youtubeOAuthRefreshToken().isPresent())
+                ? (botConfig.youtubeOAuthRefreshToken().isPresent() ? "Bật (đã có token)" : "Bật (chưa có token)")
+                : "Tắt";
+        String cipherInfo = botConfig.youtubeRemoteCipherUrl().isPresent() ? "Remote (yt-cipher)" : "Local";
+        String poInfo;
+        if (!poStatus.enabled()) {
+            poInfo = botConfig.youtubePoToken().isPresent() ? "Thủ công (.env)" : "Tắt";
+        } else if (poStatus.lastError() != null) {
+            poInfo = "Tự động (lỗi gần nhất: " + poStatus.lastError() + ")";
+        } else if (poStatus.lastUpdatedAt() != null) {
+            poInfo = "Tự động (" + poStatus.refreshCount() + " lần, cập nhật: " + poStatus.lastUpdatedAt() + ")";
+        } else {
+            poInfo = "Tự động (đang chờ lần đầu)";
+        }
+
         EmbedBuilder eb = EmbedFactory.builder(EmbedFactory.INFO)
                 .setTitle("🩺 THCBot Health")
                 .addField("Gateway / Guilds", jda.getGatewayPing() + "ms · " + jda.getGuilds().size() + " servers", true)
@@ -92,6 +112,9 @@ public final class AdminCommand implements SlashCommand {
                         "Trạng thái: **" + yt.state() + "**\nOK: " + yt.successCount()
                                 + " · Block fail: " + yt.blockFailureCount()
                                 + " · Other fail: " + yt.otherFailureCount(),
+                        false)
+                .addField("YouTube Auth & Cipher",
+                        "OAuth2: " + oauthInfo + "\nCipher: " + cipherInfo + "\npoToken: " + poInfo,
                         false)
                 .addField("Search Cache",
                         String.format("%.1f%% hit (%d hits / %d misses)",

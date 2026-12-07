@@ -32,6 +32,7 @@ public record MusicConfig(
     public record YoutubeConfig(
             List<String> clients,
             boolean oauthEnabled,
+            Duration poTokenRefreshInterval,
             Duration searchCacheTtl,
             int searchCacheSize,
             Duration metadataCacheTtl,

@@ -18,8 +18,9 @@ music:
   vote-skip-ratio: 0.5
   command-cooldown: 3s
   youtube:
-    clients: [MUSIC, TVHTML5EMBEDDED, WEB, ANDROID_VR]
-    oauth-enabled: false
+    clients: [MUSIC, WEBEMBEDDED, MWEB, IOS, ANDROID_VR, WEB, TVHTML5SIMPLY]
+    oauth-enabled: true
+    po-token-refresh: 4h
     search-cache-ttl: 6h
     search-cache-size: 5000
     metadata-cache-ttl: 24h

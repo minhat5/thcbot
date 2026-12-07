@@ -39,12 +39,15 @@ public final class YoutubeClientResolver {
             }
         }
         if (resolved.isEmpty()) {
-            log.warn("Danh sách youtube.clients rỗng, dùng mặc định [MUSIC, TVHTML5EMBEDDED, WEB, ANDROID_VR]");
+            log.warn("Danh sách youtube.clients rỗng, dùng mặc định [MUSIC, WEBEMBEDDED, MWEB, IOS, ANDROID_VR, WEB, TVHTML5SIMPLY]");
             return new Client[]{
                     new MusicWithThumbnail(),
-                    new TvHtml5SimplyWithThumbnail(),
+                    new WebEmbeddedWithThumbnail(),
+                    new MWebWithThumbnail(),
+                    new IosWithThumbnail(),
+                    new AndroidVrWithThumbnail(),
                     new WebWithThumbnail(),
-                    new AndroidVrWithThumbnail()
+                    new TvHtml5SimplyWithThumbnail()
             };
         }
         return resolved.toArray(Client[]::new);

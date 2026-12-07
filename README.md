@@ -98,13 +98,18 @@ Bot Discord viết bằng **Java 21 + JDA 6** với 2 nhóm chức năng chính:
    ```
    Điền tối thiểu `DISCORD_TOKEN` (khuyến nghị điền thêm `OWNER_ID` và `DEV_GUILD_ID` khi test).
 
-### 2. Chạy bằng Docker (khuyến nghị cho VPS / Oracle Cloud ARM)
-File [Dockerfile](Dockerfile) và [docker-compose.yml](docker-compose.yml) hỗ trợ sẵn `amd64` và `arm64`, mount `./data` (SQLite DB), `./config`, `./logs` ra ngoài container:
+### 2. Chạy miễn phí bằng Docker (Oracle Cloud Always Free 1 OCPU / 4 GB ARM64 hoặc máy nhà)
+File [Dockerfile](Dockerfile) và [docker-compose.yml](docker-compose.yml) hỗ trợ sẵn `amd64` và `arm64`, chạy 3 container nội bộ:
+- **`thcbot`**: bot chính (đặt sẵn `-Xms1024m -Xmx1536m -XX:+AlwaysPreTouch` giữ RAM > 20% để không bị Oracle thu hồi máy idle), mount `./data` (SQLite DB), `./config`, `./logs` ra ngoài container.
+- **`yt-cipher`**: giải mã `base.js` tự động khi YouTube đổi script.
+- **`pot-provider`**: tự động sinh và làm mới `poToken` + `visitorData` mỗi 4 giờ cho client `WEB` (song song dự phòng cùng OAuth2).
 
 ```bash
 docker compose up -d --build
 docker compose logs -f
 ```
+
+*(Lưu ý khi dùng Oracle Cloud Always Free: chọn Ubuntu 24.04 ARM64 `VM.Standard.A1.Flex` 1 OCPU / 4 GB RAM, không cần mở port ngoài SSH, và nên tạo Budget Alert mức 1 USD để yên tâm 0đ.)*
 
 ### 3. Build & chạy trực tiếp (Java 21 + Maven)
 

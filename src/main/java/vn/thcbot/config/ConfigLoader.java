@@ -50,6 +50,9 @@ public final class ConfigLoader {
         Optional<String> oauthToken = Optional.ofNullable(trimToNull(env.get("YOUTUBE_OAUTH_REFRESH_TOKEN")));
         Optional<String> poToken = Optional.ofNullable(trimToNull(env.get("YOUTUBE_PO_TOKEN")));
         Optional<String> visitorData = Optional.ofNullable(trimToNull(env.get("YOUTUBE_VISITOR_DATA")));
+        Optional<String> poTokenProviderUrl = Optional.ofNullable(trimToNull(env.get("YOUTUBE_PO_TOKEN_PROVIDER_URL")));
+        Optional<String> remoteCipherUrl = Optional.ofNullable(trimToNull(env.get("YOUTUBE_REMOTE_CIPHER_URL")));
+        Optional<String> remoteCipherPassword = Optional.ofNullable(trimToNull(env.get("YOUTUBE_REMOTE_CIPHER_PASSWORD")));
 
         Map<String, Object> root = loadYamlRoot(yamlPath);
         MusicConfig music = parseMusic(asMap(root.get("music")));
@@ -64,6 +67,9 @@ public final class ConfigLoader {
                 oauthToken,
                 poToken,
                 visitorData,
+                poTokenProviderUrl,
+                remoteCipherUrl,
+                remoteCipherPassword,
                 music,
                 antiscam
         );
@@ -137,8 +143,9 @@ public final class ConfigLoader {
 
         String fallbackRaw = trimToNull(getString(ytMap, "fallback-search", "scsearch"));
         MusicConfig.YoutubeConfig yt = new MusicConfig.YoutubeConfig(
-                getStringList(ytMap, "clients", List.of("MUSIC", "TVHTML5EMBEDDED", "WEB", "ANDROID_VR")),
+                getStringList(ytMap, "clients", List.of("MUSIC", "WEBEMBEDDED", "MWEB", "IOS", "ANDROID_VR", "WEB", "TVHTML5SIMPLY")),
                 getBoolean(ytMap, "oauth-enabled", false),
+                getDuration(ytMap, "po-token-refresh", Duration.ofHours(4)),
                 getDuration(ytMap, "search-cache-ttl", Duration.ofHours(6)),
                 getInt(ytMap, "search-cache-size", 5000),
                 getDuration(ytMap, "metadata-cache-ttl", Duration.ofHours(24)),

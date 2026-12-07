@@ -164,6 +164,7 @@ public final class SourceHealthMonitor {
                         || lower.contains("too many requests")
                         || lower.contains("sign in to confirm")
                         || lower.contains("login_required")
+                        || lower.contains("requires login")
                         || lower.contains("not a bot")
                         || lower.contains("403")
                         || lower.contains("all clients failed")) {

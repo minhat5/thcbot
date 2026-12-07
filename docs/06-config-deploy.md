@@ -92,13 +92,15 @@ antiscam:
 > [!IMPORTANT]
 > Discord đã chuyển voice sang mã hóa đầu-cuối (giao thức **DAVE**). Kiểm tra phiên bản JDA bạn dùng đã hỗ trợ DAVE (có thể cần thêm module/thư viện đi kèm theo hướng dẫn của JDA), nếu không bot sẽ không vào/phát được voice.
 
-## 4. Triển khai
+## 4. Triển khai miễn phí (Oracle Cloud Always Free 1 OCPU / 4 GB RAM ARM64)
 
-- Chạy bằng `java -Xmx512m -jar THCBot.jar` (bot nhỏ: 256–512MB là đủ).
-- Khuyến nghị Docker (`eclipse-temurin:21-jre`), mount `data/`, `config/`, truyền `.env` qua `--env-file`.
-- Dùng process manager (systemd / Docker `restart: unless-stopped`).
+- Chạy bằng `docker compose up -d --build` (hỗ trợ cả `amd64` và `arm64`, mount `data/`, `config/`, `logs/` ra ngoài container).
+- Stack Docker gồm 3 container nội bộ (chi phí 0đ, không mở port ra internet):
+  - `thcbot`: chạy với `-Xms1024m -Xmx1536m -XX:+AlwaysPreTouch` để giữ RAM sử dụng ổn định > 20% trên máy 4 GB (tránh quy tắc thu hồi idle của Oracle). Nên đặt thêm Budget Alert 1 USD trên Oracle Cloud Console.
+  - `yt-cipher`: giải mã chữ ký `base.js` từ xa khi YouTube đổi player script.
+  - `pot-provider`: tự động cấp mới `poToken` + `visitorData` cho client `WEB` (bot tự gọi làm mới mỗi 4 giờ).
 - Graceful shutdown: shutdown hook dừng tất cả player, đóng DB, `jda.shutdown()` + `awaitShutdown(10s)`.
-- Mỗi IP chỉ chạy 1 instance bot (xem docs/04 – Y20).
+- Mỗi IP chỉ chạy 1 instance bot (xem docs/04 – Y20). Nếu chạy máy ở nhà (IP dân dụng), không cần mở port modem.
 
 ## 5. Giám sát & vận hành
 

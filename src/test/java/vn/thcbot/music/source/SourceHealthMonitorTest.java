@@ -52,5 +52,7 @@ class SourceHealthMonitorTest {
         assertThat(monitor.allowRequest()).isTrue();
         monitor.recordSuccess();
         assertThat(monitor.snapshot().state()).isEqualTo(SourceHealthMonitor.State.CLOSED);
+
+        assertThat(SourceHealthMonitor.isBlockError(new RuntimeException("This video requires login."))).isTrue();
     }
 }
